@@ -1,0 +1,16 @@
+dist/
+build/
+*.fap
+*.elf
+*.map
+.vscode/
+.ufbt/
+
+# Card dumps contain real UIDs and personal card data — never commit them.
+*.nfc
+dumps/
+!**/fixtures/*.nfc
+
+__pycache__/
+*.pyc
+.DS_Store
