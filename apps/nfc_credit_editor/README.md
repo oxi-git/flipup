@@ -3,7 +3,7 @@
 Flipper Zero app. Reads the credit stored on a MIFARE Classic 1K wallet or a
 Coges MyKey (`ST25TB` / `SRIX4K`) card and writes a new value.
 
-Part of [flipnfc](../../README.md). Read the warning there before using it.
+Part of [FlipUp](../../README.md). Read the warning there before using it.
 
 ## Build
 

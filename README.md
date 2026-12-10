@@ -1,6 +1,6 @@
-# flipnfc
+# FlipUp
 
-[![Build FAP](https://github.com/oxi-git/flipnfc/actions/workflows/build-fap.yml/badge.svg)](https://github.com/oxi-git/flipnfc/actions/workflows/build-fap.yml)
+[![Build FAP](https://github.com/oxi-git/flipup/actions/workflows/build-fap.yml/badge.svg)](https://github.com/oxi-git/flipup/actions/workflows/build-fap.yml)
 
 Reads the credit stored on two contactless fare-card families and writes a new
 value: a MIFARE Classic 1K wallet and a Coges MyKey (`ST25TB` / `SRIX4K`) card.
@@ -57,7 +57,7 @@ ufbt launch       # install and run on an attached Flipper
 
 Copy `dist/nfc_credit_editor.fap` to `/ext/apps/NFC/` on the SD card if you
 prefer to install by hand. Prebuilt files are attached to
-[releases](https://github.com/oxi-git/flipnfc/releases), and every `v*` tag
+[releases](https://github.com/oxi-git/flipup/releases), and every `v*` tag
 builds one in CI.
 
 ### Python tools

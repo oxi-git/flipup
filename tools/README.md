@@ -3,7 +3,7 @@
 Python scripts that operate on `.nfc` dumps captured with the Flipper's stock
 NFC app. Python 3.8+, standard library only.
 
-Part of [flipnfc](../README.md). They write to dump files, and sending a
+Part of [FlipUp](../README.md). They write to dump files, and sending a
 patched dump back to a real card will brick it if you get it wrong.
 
 | Script | Operation |
