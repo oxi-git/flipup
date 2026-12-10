@@ -1,6 +1,6 @@
 App(
     appid="nfc_credit_editor",
-    name="NFC Credit Editor",
+    name="FlipUp",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="nfc_credit_editor_app",
     requires=["gui", "nfc"],
