@@ -1,9 +1,9 @@
 # tools
 
-Host-side Python scripts that operate on `.nfc` dumps captured with the
-Flipper's stock NFC app. Python 3.8+, standard library only.
+Python scripts that operate on `.nfc` dumps captured with the Flipper's stock
+NFC app. Python 3.8+, standard library only.
 
-Part of [flipnfc](../README.md). These scripts write to dump files; writing a
+Part of [flipnfc](../README.md). They write to dump files, and sending a
 patched dump back to a real card will brick it if you get it wrong.
 
 | Script | Operation |
@@ -14,7 +14,7 @@ patched dump back to a real card will brick it if you get it wrong.
 
 ```sh
 python3 nfc_parser.py dump.nfc
-python3 nfc_parser.py -v dump.nfc            # full block dump + trailers
+python3 nfc_parser.py -v dump.nfc            # full block dump and trailers
 
 python3 nfc_credit_editor.py dump.nfc 3000   # €30.00, in place
 python3 nfc_credit_editor.py dump.nfc 3000 -o out.nfc
@@ -24,6 +24,6 @@ python3 coges_credit.py coges.nfc --set 1000 -o out.nfc
 python3 coges_credit.py coges.nfc --add 500 --date 10/12/26
 ```
 
-The scripts print in Italian. `coges_credit.py` rounds down to the nearest
-5 cents — the card cannot represent smaller steps, and it warns when a
-remainder is dropped.
+The scripts print in Italian. `coges_credit.py` rounds down to the nearest 5
+cents, because the card cannot represent smaller steps, and warns when it drops
+a remainder.

@@ -1,7 +1,7 @@
 # nfc_credit_editor
 
-Flipper Zero app. Reads the stored credit of a MIFARE Classic 1K wallet or a
-Coges MyKey (`ST25TB` / `SRIX4K`) card, and writes a new value.
+Flipper Zero app. Reads the credit stored on a MIFARE Classic 1K wallet or a
+Coges MyKey (`ST25TB` / `SRIX4K`) card and writes a new value.
 
 Part of [flipnfc](../../README.md). Read the warning there before using it.
 
@@ -12,8 +12,8 @@ ufbt              # -> dist/nfc_credit_editor.fap
 ufbt launch       # install and run on an attached Flipper
 ```
 
-Or copy `dist/nfc_credit_editor.fap` to `/ext/apps/NFC/` on the SD card.
-Built against SDK target 7, API 88.2 (firmware 1.5.1).
+Copy `dist/nfc_credit_editor.fap` to `/ext/apps/NFC/` on the SD card to install
+by hand. Built against SDK target 7, API 88.2 (firmware 1.5.1).
 
 ## Flow
 
@@ -55,9 +55,9 @@ Built against SDK target 7, API 88.2 (firmware 1.5.1).
 
 | File | Responsibility |
 |------|----------------|
-| `nfc_credit_editor.c` | app entry point, scene handler table, value-block decode/patch |
+| `nfc_credit_editor.c` | app entry point, scene handler table, value-block decode and patch |
 | `nfc_credit_editor.h` | `App` struct, scene and event enums, layout constants |
-| `scenes.c` | every screen, the read/write worker threads, card probing |
+| `scenes.c` | every screen, the read and write worker threads, card probing |
 | `coges.c/.h` | MyKey engine: key derivation, block checksums, credit history, factory reset |
 | `key_cache.c/.h` | reads per-sector keys the stock NFC app cached under `/ext/nfc/.cache/` |
 | `dict_attack.c/.h` | KeyA dictionary attack over the stock key files |
@@ -76,8 +76,8 @@ byte  0        1      2..3     4      5..6        7..10     11..12   13..14   15
 
 Decoding takes the copy with the highest counter as current and the lowest as
 previous. Writing sets the old current copy to the previous balance and gives
-the other two `new_balance` / `counter + 1`. Checksum and MAC are not
-recomputed — the reader does not verify them for this record type.
+the other two `new_balance` and `counter + 1`. Checksum and MAC are not
+recomputed, because the reader does not verify them for this record type.
 
 ### Coges MyKey
 
@@ -93,34 +93,34 @@ recomputed — the reader does not verify them for this record type.
 | `0x34`–`0x3B` | circular transaction history |
 | `0x3C` | transaction pointer |
 
-Key derivation: `key = UID × VENDOR × OTP`, where `VENDOR` is recovered from
-`0x18`/`0x19` and `OTP = ~byteswap(block 0x06) + 1`.
+The key is `UID × VENDOR × OTP`, where `VENDOR` comes out of `0x18` and `0x19`
+and `OTP = ~byteswap(block 0x06) + 1`.
 
-Only blocks in `0x12`–`0x3C` that actually changed are written. Blocks below
-`0x12` — lock, OTP and system — are never touched, so no counter wear and no
-tearing countermeasure. `0x21`, `0x25` and `0x3C` are read back after the write
-and a mismatch is reported as a verification failure.
+Only blocks between `0x12` and `0x3C` that actually changed are written. Everything
+below `0x12` (lock, OTP, system) is left alone, so the counters do not wear and
+no tearing countermeasure is needed. After the write the app reads `0x21`, `0x25`
+and `0x3C` back and reports a mismatch as a verification failure.
 
-Note that `0x12` is *normalised* to `0x16 & 0x00FFFFFF` rather than
-incremented: incrementing alone leaves an invalid checksum, and real dumps show
-the pair is not a sequential counter.
+The operation counter in `0x12` is normalised to `0x16 & 0x00FFFFFF` rather than
+incremented. Incrementing it alone leaves an invalid checksum, and real dumps
+show the pair is not a sequential counter.
 
 ## Key recovery (MIFARE)
 
-Needed to read sector 1. Tried in this order:
+Needed before sector 1 can be read. Tried in this order:
 
-1. `/ext/nfc/.cache/<UID>.keys` — keys the stock NFC app cracked and cached.
+1. `/ext/nfc/.cache/<UID>.keys`, the keys the stock NFC app cracked and cached.
    Reading the card once with the stock app is enough for cards with per-UID
    diversified keys.
-2. `candidate_keys[]` in `scenes.c` — a handful of KeyA values seen on retail
+2. `candidate_keys[]` in `scenes.c`, a handful of KeyA values seen on retail
    cards. Add your own.
-3. Dictionary attack over `/ext/nfc/assets/mf_classic_dict_user.nfc` then
-   `mf_classic_dict.nfc`, KeyA only. Around 500–600 keys, a couple of minutes
-   on hardware.
+3. A dictionary attack over `/ext/nfc/assets/mf_classic_dict_user.nfc` then
+   `mf_classic_dict.nfc`. KeyA only, around 500–600 keys, a couple of minutes on
+   hardware.
 
 ## Status
 
-Builds clean, API 88.2, no warnings. The Coges crypto and the MIFARE value-block
-patching are verified against host-side round-trips on real dumps. The NFC flow
-itself — reading, dictionary attack, writing to a live card — has not been
-exercised on hardware yet.
+Builds clean for API 88.2 with no warnings. The Coges crypto and the MIFARE
+value-block patching are verified against host-side round-trips on real dumps.
+The NFC flow itself (reading, dictionary attack, writing to a live card) has not
+run on hardware yet.
