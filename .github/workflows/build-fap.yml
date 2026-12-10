@@ -1,0 +1,79 @@
+name: Build FAP
+
+# Builds the app on every push and pull request, and attaches the .fap to a
+# GitHub release when a tag like v1.1 is pushed.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APP_DIR: apps/nfc_credit_editor
+
+jobs:
+  build:
+    name: ufbt build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with ufbt
+        id: build-app
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          app-dir: ${{ env.APP_DIR }}
+          # release channel = latest stable firmware, the same one users flash
+          sdk-channel: release
+          ufbt-args: "-s"
+
+      - name: Report build summary
+        run: |
+          {
+            echo "### FAP built"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| API version | \`${{ steps.build-app.outputs.api-version }}\` |"
+            echo "| Artifact suffix | \`${{ steps.build-app.outputs.suffix }}\` |"
+            echo "| Toolchain | \`${{ steps.build-app.outputs.toolchain-version }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfc_credit_editor-${{ steps.build-app.outputs.suffix }}
+          path: ${{ steps.build-app.outputs.fap-artifacts }}
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Attach FAP to release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with ufbt
+        id: build-app
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          app-dir: ${{ env.APP_DIR }}
+          sdk-channel: release
+          ufbt-args: "-s"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.build-app.outputs.fap-artifacts }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true

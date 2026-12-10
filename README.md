@@ -1,5 +1,7 @@
 # flipnfc
 
+[![Build FAP](https://github.com/oxi-git/flipnfc/actions/workflows/build-fap.yml/badge.svg)](https://github.com/oxi-git/flipnfc/actions/workflows/build-fap.yml)
+
 Read and rewrite the stored credit of two contactless fare-media card families,
 from a Flipper Zero or from `.nfc` dumps on a computer.
 
@@ -62,6 +64,9 @@ ufbt launch       # install and run on an attached Flipper
 ```
 
 Or copy `dist/nfc_credit_editor.fap` to `/ext/apps/NFC/` on the SD card by hand.
+
+Prebuilt `.fap` files are attached to [releases](https://github.com/oxi-git/flipnfc/releases)
+— download, drop on the SD card, done. Every `v*` tag also builds in CI.
 
 ### Python tools
 
@@ -236,6 +241,8 @@ tools/
   nfc_parser.py              read-only dump report
   nfc_credit_editor.py       rewrite a MIFARE wallet dump
   coges_credit.py            rewrite a Coges MyKey dump
+.github/workflows/
+  build-fap.yml              CI: build on every push/PR, attach .fap to v* tags
 ```
 
 No card dumps are committed. `.gitignore` blocks `*.nfc` and `dumps/` — they
